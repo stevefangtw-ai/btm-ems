@@ -232,17 +232,19 @@ export function MoneyCallout({
   label: string;
   amount: string;
   note?: string;
-  tone?: "good" | "accent" | "warn";
+  tone?: "good" | "accent" | "warn" | "bad";
 }) {
   const ring = {
     good: "border-volt-500/30 bg-volt-500/[0.06]",
     accent: "border-sky-mid/30 bg-sky-mid/[0.06]",
     warn: "border-amber-peak/30 bg-amber-peak/[0.06]",
+    bad: "border-rose-peak/30 bg-rose-peak/[0.06]",
   }[tone];
   const text = {
     good: "text-volt-500",
     accent: "text-sky-mid",
     warn: "text-amber-peak",
+    bad: "text-rose-peak",
   }[tone];
   return (
     <div className={`rounded-xl border p-5 ${ring}`}>
