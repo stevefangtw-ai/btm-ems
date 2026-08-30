@@ -1,9 +1,11 @@
 import analysisJson from "../data/analysis.json";
 import forecastJson from "../data/forecast.json";
-import type { Analysis, Forecast, PeriodKey } from "./types";
+import seriesJson from "../data/series.json";
+import type { Analysis, Forecast, PeriodKey, Series } from "./types";
 
 export const A = analysisJson as unknown as Analysis;
 export const F = forecastJson as unknown as Forecast;
+export const S = seriesJson as unknown as Series;
 
 export const PERIOD_LABEL: Record<PeriodKey, string> = {
   peak: "尖峰",

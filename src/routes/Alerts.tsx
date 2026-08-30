@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
-import { A, F } from "../lib/data";
+import { countExcursions } from "../lib/alerts";
+import { A, F, S } from "../lib/data";
 import { kwh, n, nt, pct } from "../lib/format";
 import {
   Badge,
@@ -158,6 +159,8 @@ const EVENTS = [
 
 const LEVEL_MAP = Object.fromEntries(LEVELS.map((l) => [l.key, l]));
 
+const FATIGUE_LIMIT = 5; // 則／週，超過此密度值班人員容易養成忽略警訊的習慣
+
 export default function Alerts() {
   const [contract, setContract] = useState(A.optimal.c);
   const [threshold, setThreshold] = useState(97);
@@ -169,11 +172,18 @@ export default function Alerts() {
       ),
     [contract],
   );
-  const warnCount = Math.round(
-    sweepRow.breaches * (1 + (100 - threshold) * 0.9),
+  // Consecutive over-threshold intervals collapse into a single excursion —
+  // a duty operator experiences one continuous overage as one alert, not one
+  // per 15-minute interval it happens to span.
+  const warnCount = useMemo(
+    () => countExcursions(S.kw, contract * (threshold / 100)),
+    [contract, threshold],
   );
+  const weeksInSeries = S.kw.length / ((7 * 24 * 60) / S.stepMin);
+  const alertRate = warnCount / weeksInSeries;
+  const alertsPerWeekLabel = alertRate.toFixed(1);
   const avoidedPenalty = sweepRow.penalty;
-  const alertsPerWeek = (warnCount / 52).toFixed(1);
+  const overFatigue = alertRate > FATIGUE_LIMIT;
 
   return (
     <>
@@ -198,9 +208,13 @@ export default function Alerts() {
         />
         <MoneyCallout
           label="告警密度"
-          amount={`${alertsPerWeek} 則／週`}
-          tone="warn"
-          note={`全年 ${n(warnCount)} 則。低於每週 5 則的告警疲勞門檻，值班人員不會養成忽略的習慣。`}
+          amount={`${alertsPerWeekLabel} 則／週`}
+          tone={overFatigue ? "bad" : "good"}
+          note={
+            overFatigue
+              ? `全年 ${n(warnCount)} 則，超過每週 ${FATIGUE_LIMIT} 則的告警疲勞門檻，值班人員可能養成忽略告警的習慣，建議調高警告觸發門檻或收斂通知規則。`
+              : `全年 ${n(warnCount)} 則，低於每週 ${FATIGUE_LIMIT} 則的告警疲勞門檻，值班人員不會養成忽略的習慣。`
+          }
         />
       </div>
 
@@ -260,7 +274,8 @@ export default function Alerts() {
               <Stat
                 label="年度告警則數"
                 value={n(warnCount)}
-                sub={`${alertsPerWeek} 則／週`}
+                sub={`${alertsPerWeekLabel} 則／週`}
+                tone={overFatigue ? "bad" : "good"}
               />
               <Stat
                 label="實際超約區間"

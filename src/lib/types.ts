@@ -170,6 +170,12 @@ export interface Analysis {
   assumptions: Assumptions;
 }
 
+export interface Series {
+  start: string;
+  stepMin: number;
+  kw: number[];
+}
+
 export interface Forecast {
   summary: {
     acc12h: number;
