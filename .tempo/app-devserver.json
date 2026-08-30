@@ -1,0 +1,12 @@
+{
+  "version": 5,
+  "port": 61016,
+  "allocatedAt": 1788068781316,
+  "pid": 46606,
+  "pidStartedAt": "Sun Aug 30 14:31:35 2026",
+  "serverPid": 46695,
+  "serverPidStartedAt": "Sun Aug 30 14:31:36 2026",
+  "ownerId": "8781186030f9efd6",
+  "managerPid": 13803,
+  "managerStartedAt": "Sun Aug 30 13:08:18 2026"
+}
