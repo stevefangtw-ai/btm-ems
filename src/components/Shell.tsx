@@ -130,7 +130,9 @@ export default function Shell() {
                 <i className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-volt-500" />
                 資料已同步
               </span>
-              <span className="font-mono">最後更新 2025-12-31 23:45</span>
+              <span className="font-mono">
+                最後更新 {A.meta.to.slice(0, 16)}
+              </span>
             </div>
           </div>
           <Outlet />
